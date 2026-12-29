@@ -16,13 +16,14 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 # Repo root (…/wstg)
 REPO_ROOT = Path(__file__).resolve().parents[3]
-DOC_BASE = REPO_ROOT / "document" / "4-Web_Application_Security_Testing"
+DOC_BASE = REPO_ROOT / "document"
 OUTPUT_PATH = REPO_ROOT / "checklists" / "checklist.json"
-REFERENCE_PREFIX = (
-    "https://owasp.org/www-project-web-security-testing-guide/latest/"
-    "4-Web_Application_Security_Testing/"
-)
+REFERENCE_PREFIX = "https://wstg.owasp.org/latest/"
 
+# Disabled for now: OpenCRE's WSTG entries use v4.2 test ids, so looking up the renumbered
+# v5.0 ids returns wrong or missing mappings. While this is False, every ``cre_ids`` is an
+# empty list and OpenCRE is not queried. See https://github.com/OWASP/wstg/issues/1888
+OPENCRE_MAPPING_ENABLED = False
 OPENCRE_STANDARD = "OWASP Web Security Testing Guide (WSTG)"
 OPENCRE_BASE_URL = "https://www.opencre.org/rest/v1/standard"
 OPENCRE_LOOKUP_DESCRIPTION = (
@@ -370,6 +371,12 @@ def enrich_with_opencre(
         )
     )
 
+    if not OPENCRE_MAPPING_ENABLED:
+        for test in all_tests:
+            if isinstance(test, dict):
+                test["cre_ids"] = []
+        return checklist, existing_cre_ids, unique_ids, []
+
     results: dict[str, list[str] | None] = {}
     failures: list[tuple[str, int | None, str]] = []
 
@@ -563,14 +570,14 @@ def _write_empty_objectives_report(entries: list[tuple[str, str, str, str]]) -> 
     """Build markdown for Test Objectives quality; emit to stdout and job summary."""
     lines: list[str] = []
     if not entries:
-        lines.append("## Checklist JSON: WSTG markdown — Test Objectives\n\n")
+        lines.append("## Checklist JSON: WSTG markdown - Test Objectives\n\n")
         lines.append(
             "All checklist rows include at least one non-blank objective parsed from "
             "each chapter's `## Test Objectives` section.\n"
         )
     else:
         lines.append(
-            "## Checklist JSON: WSTG markdown — empty or blank Test Objectives\n\n"
+            "## Checklist JSON: WSTG markdown - empty or blank Test Objectives\n\n"
         )
         lines.append(
             "These rows have empty or whitespace-only objectives in JSON (from each "
@@ -595,7 +602,7 @@ def _cre_guide_status_table_rows(
 ) -> list[tuple[str, str, str, str]]:
     """
     One row per WSTG id in guide order: (test_id, name, status, cre_cell).
-    ``cre_cell`` is ``—`` when there are no ``cre_ids``.
+    ``cre_cell`` is ``-`` when there are no ``cre_ids``.
     """
     names = collect_test_names_by_id(data)
     rows: list[tuple[str, str, str, str]] = []
@@ -604,7 +611,7 @@ def _cre_guide_status_table_rows(
         new = new_cre.get(tid, [])
         status = _cre_row_status(old, new)
         parts = [str(x) for x in new if isinstance(x, str) and x]
-        cre_cell = _format_cre_ids_cell(parts) if parts else "—"
+        cre_cell = _format_cre_ids_cell(parts) if parts else "-"
         rows.append((tid, names.get(tid, ""), status, cre_cell))
     return rows
 
@@ -619,6 +626,13 @@ def _write_cre_opencre_summary_report(
     One markdown section: ``cre_ids`` delta vs prior ``checklist.json`` plus a
     per-test table in guide order (ID, name, status, CRE ids).
     """
+    if not OPENCRE_MAPPING_ENABLED:
+        emit_markdown_report(
+            "## Checklist JSON: OpenCRE and `cre_ids`\n\n"
+            "The OpenCRE mapping is disabled, so `cre_ids` is empty for every test. Until after the release of 5.0 and the update of the OpenCRE data.\n\n"
+        )
+        return
+
     guide_rank = {tid: i for i, tid in enumerate(guide_order_ids)}
     new_cre = collect_cre_ids_by_test_id(data)
     all_ids = set(existing_cre_ids) | set(new_cre) | set(guide_order_ids)

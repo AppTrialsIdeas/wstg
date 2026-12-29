@@ -26,33 +26,27 @@ We use an article template to help ensure topics are complete and easy to unders
 
 ### Project Folder Structure
 
-When adding articles and images, please place articles in the appropriate sub-section directory. Place images in an `images/` folder within the article directory. Here is an example of the project structure:
+When adding articles and images, please place articles in the appropriate sub-section directory. Place images in an `images/` folder within the article directory. Chapter folders use two-digit prefixes so they sort correctly. Here is an example of the project structure:
 
 ```sh
 document/
- ├───0_Foreword/
- │   └───0_Foreword.md
- ├───1_Frontispiece/
+ ├───00-Foreword/
+ │   └───README.md
+ ├───01-About/
+ │   └───README.md
+ ├───02-Introduction/
+ │   └───README.md
+ ├───03-The_OWASP_Testing_Framework/
+ │   ├───README.md
+ │   └───0-The_Web_Security_Testing_Framework.md
+ ├───05-Information_Gathering/
  │   ├───images/
  │   │   └───example.jpg
- │   └───1_Frontispiece.md
- ├───2_Introduction/
- │   ├───images/
- │   │   └───example.jpg
- │   └───2_Introduction.md
- ├───3_The_OWASP_Testing_Framework/
- │   ├───images/
- │   │   └───example.jpg
- │   └───3_The_OWASP_Testing_Framework.md
- ├───4_Web_Application_Security_Testing/
- │   ├───4.1_Introduction_and_Objectives/
- │   │   └───4.1_Testing_Introduction_and_Objectives.md
- │   ├───4.2_Information_Gathering/
- │   │   ├───images/
- │   │   │   └───example.jpg
- │   │   ├───4.2_Testing_Information_Gathering.md
- │   │   └───4.2.1_Conduct_Search_Engine_Discovery.md
-
+ │   ├───README.md
+ │   └───01-Conduct_Search_Engine_Reconnaissance_for_Information_Leakage.md
+ ├───...
+ ├───18-Reporting/
+ └───19-Appendix/
 ```
 
 ### Code Syntax Highlighting
@@ -71,11 +65,27 @@ Use code fences with syntax highlighting for snippets. For example:
 
 Caption images and figures using title case. Use the section and sub-section numbers, followed by the figure position in the document. Use the format `Figure <section>.<sub-section>-<position>: Caption Title`.
 
-For example, caption the first image shown in section 4.8, sub-section 19 as follows:
+#### Image Naming
+
+- Use **lowercase filenames** for all images (e.g., `example.jpg`, not `Example.jpg`)
+- Prefix images with the **chapter folder number** (two digits, e.g. `11-` for `11-Injection`) using a hyphen to indicate ownership (e.g., `11-ssti_xvwa.jpeg`)
+- For images used by a single document across multiple sections (e.g., Appendix), use the appendix identifier (e.g., `f-` prefix for Appendix F)
+- Use descriptive, readable names after the prefix (e.g., `08-basm-parammod.jpg`)
+
+#### Captions
+
+For example, caption the first image shown in section 11 (Injection), sub-section 18 as follows:
 
 ```md
-![SSTI XVWA Example](images/SSTI_XVWA.jpeg)\
-*Figure 4.7.19-1: SSTI XVWA Example*
+![SSTI XVWA Example](images/11-ssti_xvwa.jpeg)\
+*Figure 11.18-1: SSTI XVWA Example*
+```
+
+Another example, caption the first image in section 8 (Authentication), sub-section 4 as follows:
+
+```md
+![Authentication Bypass](images/08-basm-parammod.jpg)\
+*Figure 8.4-1: Authentication Bypass Example*
 ```
 
 ### Inline Links
@@ -119,7 +129,7 @@ Avoid using passive voice. For example:
 
 ### Second Person
 
-Do not write in the first or third person, such as by using *I* or *he*. When giving technical instruction, address the reader in the second person. Use a [zero or implied subject](https://en.wikipedia.org/wiki/Subject_(grammar)#Forms_of_the_subject), or if you must, use *you*.
+Do not write in the first or third person, such as by using *I* or *he*. When giving technical instruction, address the reader in the second person. Use a [zero or implied subject](https://en.wikipedia.org/wiki/Subject_(grammar)#Forms_of_the_subject_in_English), or if you must, use *you*.
 
 > Bad: "He/she/an IT monkey would run this code to test..."  
 > Better: "By running this code, you can test..."  
@@ -175,6 +185,15 @@ Use bulleted lists when the order is unimportant. Use numbered lists for sequent
 For lists in a sentence, use serial or [Oxford commas](https://www.grammarly.com/blog/what-is-the-oxford-comma-and-why-do-people-care-so-much-about-it/). For example:
 
 > Test the application using automated tests, static code review, and penetration tests.
+
+#### Lead-in Terms
+
+When a bulleted list item leads with a term or short phrase before explaining it, separate the term from the explanation with a colon. Do not bold the term: the colon and the list structure already set it apart, and bolding it violates the [no bold, italic, or underline for emphasis](#bold-italic-and-underline) rule. For example:
+
+> - Trailing slash: a path served with and without a trailing slash may hit different route handlers.
+> - Case sensitivity: some components normalize path case and others do not.
+
+Reserve bold for the rare case where the WSTG needs to quote a literal UI string, such as a button label or setting name a reader must click or type exactly (for example, **Save Changes**).
 
 ### Use Correct Words
 
